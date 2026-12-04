@@ -1,26 +1,268 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-theme="day"] {
+  --bg-canvas: #F7F3E9;
+  --bg-surface: #FFFDF7;
+  --bg-sticky: #FDF7DF;
+  --ink-primary: #23211E;
+  --ink-secondary: #635E56;
+  --accent-primary: #D96B43;
+  --accent-highlight: #F2C94C;
+  --shadow-ink: #23211E;
+  --btn-stamp-bg: #23211E;
+  --btn-stamp-fg: #FFFDF7;
+  --danger-ink: #A62B20;
+  --grain-opacity: 0.036;
+}
+
+[data-theme="sunset"] {
+  --bg-canvas: #EFE2D0;
+  --bg-surface: #F9EFE1;
+  --bg-sticky: #F6E5C8;
+  --ink-primary: #2C1E18;
+  --ink-secondary: #7A5C4D;
+  --accent-primary: #C85A32;
+  --accent-highlight: #E8A85A;
+  --shadow-ink: #2C1E18;
+  --btn-stamp-bg: #2C1E18;
+  --btn-stamp-fg: #F9EFE1;
+  --danger-ink: #9E261B;
+  --grain-opacity: 0.04;
+}
+
+[data-theme="night"] {
+  --bg-canvas: #1C1E21;
+  --bg-surface: #25282C;
+  --bg-sticky: #2B2F2C;
+  --ink-primary: #EBE6DC;
+  --ink-secondary: #9A948A;
+  --accent-primary: #E89D58;
+  --accent-highlight: #4A5D4E;
+  --shadow-ink: #101113;
+  --btn-stamp-bg: #E89D58;
+  --btn-stamp-fg: #1C1E21;
+  --danger-ink: #F28B82;
+  --grain-opacity: 0.032;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: "Patrick Hand", cursive, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html,
+  body {
+    height: 100%;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    transition: background-color 240ms ease, color 240ms ease;
+  }
+
+  /* R-39: pointer cursor on every enabled interactive control */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="range"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  /* Design System §8.2 & R-32: High-contrast dashed ink focus ring */
+  :where(
+      a,
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      [tabindex]:not([tabindex="-1"])
+    ):focus-visible {
+    outline: 2px dashed var(--accent-primary);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Hand-Drawn Sketchbook Surface Primitives (Design System §4) */
+.sketch-box {
+  border: 2px solid var(--ink-primary);
+  border-radius: 24px 8px 20px 10px / 10px 22px 8px 24px;
+  box-shadow: 3px 3px 0px var(--shadow-ink);
+  background-color: var(--bg-surface);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+
+.sketch-box-alt {
+  border: 2px solid var(--ink-primary);
+  border-radius: 10px 22px 12px 24px / 22px 10px 20px 10px;
+  box-shadow: 3px 3px 0px var(--shadow-ink);
+  background-color: var(--bg-surface);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+
+.sketch-note {
+  border: 2px solid var(--ink-primary);
+  border-radius: 8px 18px 10px 16px / 14px 8px 16px 10px;
+  background-color: var(--bg-surface);
+}
+
+.sketch-sticky {
+  border: 2px solid var(--ink-primary);
+  border-radius: 6px 14px 8px 12px / 12px 6px 14px 8px;
+  box-shadow: 3px 4px 0px var(--shadow-ink);
+  background-color: var(--bg-sticky);
+  transition:
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 150ms ease,
+    background-color 220ms ease;
+}
+
+.sketch-btn {
+  border: 2px solid var(--ink-primary);
+  border-radius: 14px 6px 12px 8px / 8px 14px 6px 12px;
+  box-shadow: 3px 3px 0px var(--shadow-ink);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.sketch-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--shadow-ink);
+}
+
+.sketch-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--shadow-ink);
+}
+
+.sketch-stamp {
+  border: 2px solid var(--ink-primary);
+  border-radius: 12px 7px 14px 6px / 7px 13px 6px 12px;
+  background-color: var(--btn-stamp-bg);
+  color: var(--btn-stamp-fg);
+  box-shadow: 3px 3px 0px var(--accent-primary);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+
+.sketch-stamp:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--accent-primary);
+}
+
+.sketch-stamp:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--accent-primary);
+}
+
+.sketch-input {
+  border: 2px solid var(--ink-primary);
+  border-radius: 10px 6px 12px 7px / 7px 11px 6px 10px;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sketch-input:focus {
+  border-color: var(--accent-primary);
+}
+
+/* Highlighter marker sweep behind active track titles (Design System §6.1) */
+.sketch-highlight {
+  background-image: linear-gradient(
+    102deg,
+    transparent 2%,
+    var(--accent-highlight) 5%,
+    var(--accent-highlight) 94%,
+    transparent 98%
+  );
+  background-size: 100% 72%;
+  background-position: 0 88%;
+  background-repeat: no-repeat;
+  padding-inline: 0.25rem;
+  border-radius: 4px;
+}
+
+/* Panel spring transition (Design System §7) */
+.sketch-drawer {
+  transition:
+    transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 250ms ease;
+}
+
+/* Paper grain texture overlay (Design System §4.2) */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: var(--grain-opacity);
+}
+
+/* Range input transparent overlay over wavy SVG track */
+.wavy-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+.wavy-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.wavy-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .sketch-sticky {
+    transform: none !important;
+  }
 }
