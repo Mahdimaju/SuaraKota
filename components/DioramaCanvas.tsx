@@ -107,7 +107,10 @@ export function DioramaCanvas({ onObjectToggle }: DioramaCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const resetCameraRef = useRef<(() => void) | null>(null);
   const onObjectToggleRef = useRef(onObjectToggle);
-  onObjectToggleRef.current = onObjectToggle;
+
+  useEffect(() => {
+    onObjectToggleRef.current = onObjectToggle;
+  }, [onObjectToggle]);
 
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
@@ -129,9 +132,11 @@ export function DioramaCanvas({ onObjectToggle }: DioramaCanvasProps) {
         powerPreference: "high-performance",
       });
     } catch {
-      setWebglError(
-        "Perangkat atau browser ini belum mendukung WebGL 2. Gunakan panel kontrol sketsa di bawah."
-      );
+      queueMicrotask(() => {
+        setWebglError(
+          "Perangkat atau browser ini belum mendukung WebGL 2. Gunakan panel kontrol sketsa di bawah."
+        );
+      });
       return;
     }
 
@@ -835,7 +840,12 @@ export function DioramaCanvas({ onObjectToggle }: DioramaCanvasProps) {
     const targetWinEmissive = new THREE.Color();
     const targetSunPos = new THREE.Vector3();
 
+    let markedReady = false;
     const animate = (now: number) => {
+      if (!markedReady) {
+        markedReady = true;
+        setSceneReady(true);
+      }
       animId = requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
@@ -1015,7 +1025,6 @@ export function DioramaCanvas({ onObjectToggle }: DioramaCanvasProps) {
       renderer.render(scene, camera);
     };
 
-    setSceneReady(true);
     animId = requestAnimationFrame(animate);
 
     return () => {

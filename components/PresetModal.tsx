@@ -84,7 +84,14 @@ export function PresetModal({
 
   useEffect(() => {
     if (!open) return;
-    void loadPresets();
+    const openerEl = openerRef.current;
+    let cancelled = false;
+
+    const timer = window.setTimeout(() => {
+      if (!cancelled) {
+        void loadPresets();
+      }
+    }, 0);
     closeBtnRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -94,8 +101,10 @@ export function PresetModal({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
       window.removeEventListener("keydown", onKeyDown);
-      openerRef.current?.focus();
+      openerEl?.focus();
     };
   }, [open, loadPresets, onClose, openerRef]);
 
