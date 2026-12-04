@@ -124,6 +124,21 @@
     border-color 220ms ease;
 }
 
+.sketch-dock {
+  background-color: var(--bg-surface);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+
+@media (min-width: 768px) {
+  .sketch-dock {
+    border: 2px solid var(--ink-primary);
+    border-radius: 24px 8px 20px 10px / 10px 22px 8px 24px;
+    box-shadow: 4px 4px 0px var(--shadow-ink);
+  }
+}
+
 .sketch-note {
   border: 2px solid var(--ink-primary);
   border-radius: 8px 18px 10px 16px / 14px 8px 16px 10px;

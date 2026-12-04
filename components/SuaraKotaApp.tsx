@@ -350,16 +350,16 @@ export function SuaraKotaApp({ initialScene }: SuaraKotaAppProps) {
   return (
     <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       {/* Top Floating Header & Utility Bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 sm:p-4 lg:px-6 lg:pt-5">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-2.5 sm:p-4 lg:px-6 lg:pt-5">
         {/* Top-Left Floating Brand Pill (Design System §5) */}
-        <div className="sketch-box pointer-events-auto flex max-w-[60vw] flex-col px-3.5 py-2 sm:max-w-none sm:px-4 sm:py-2.5">
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="relative inline-block font-display text-2xl leading-none tracking-tight text-[var(--ink-primary)] sm:text-[30px]">
+        <div className="sketch-box pointer-events-auto flex min-w-0 shrink flex-col px-3 py-1.5 sm:px-4 sm:py-2.5">
+          <div className="flex items-baseline gap-2">
+            <h1 className="relative inline-block font-display text-xl leading-none tracking-tight text-[var(--ink-primary)] sm:text-[30px]">
               SuaraKota
               <svg
                 viewBox="0 0 120 10"
                 preserveAspectRatio="none"
-                className="pointer-events-none absolute -bottom-1 left-0 h-[7px] w-full"
+                className="pointer-events-none absolute -bottom-1 left-0 h-[6px] w-full sm:h-[7px]"
                 aria-hidden="true"
               >
                 <path
@@ -377,7 +377,7 @@ export function SuaraKotaApp({ initialScene }: SuaraKotaAppProps) {
               </span>
             )}
           </div>
-          <p className="mt-1 truncate text-xs font-medium text-[var(--ink-secondary)]">
+          <p className="mt-1 truncate text-[11px] font-medium text-[var(--ink-secondary)] sm:text-xs">
             {scene.name}
           </p>
         </div>
@@ -385,17 +385,17 @@ export function SuaraKotaApp({ initialScene }: SuaraKotaAppProps) {
         {/* Top-Right Utility Navigation */}
         <nav
           aria-label="Pengaturan suasana, daya, dan preset"
-          className="pointer-events-auto flex items-center gap-2"
+          className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2"
         >
           {/* Mobile compact time cycler (< 768px) */}
           <button
             type="button"
             onClick={cycleMobileTimeMode}
-            className="sketch-btn inline-flex min-h-[44px] items-center gap-1.5 bg-[var(--bg-surface)] px-3 py-2 text-xs font-bold text-[var(--ink-primary)] md:hidden"
+            className="sketch-btn inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-bold text-[var(--ink-primary)] md:hidden"
             aria-label={`Ubah mode waktu, saat ini ${currentTimeObj.label}`}
           >
             <TimeModeIcon mode={timeMode} size={17} />
-            <span>{currentTimeObj.label}</span>
+            <span className="hidden min-[400px]:inline">{currentTimeObj.label}</span>
           </button>
 
           {/* Tablet & Desktop full time-mode selector (>= 768px) */}
@@ -474,7 +474,8 @@ export function SuaraKotaApp({ initialScene }: SuaraKotaAppProps) {
             ref={presetOpenerRef}
             type="button"
             onClick={() => setPresetModalOpen(true)}
-            className="sketch-stamp inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 text-xs font-bold sm:text-sm"
+            aria-label="Buka catatan preset dan tautan"
+            className="sketch-stamp inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-bold sm:px-3.5 sm:text-sm"
           >
             <BookmarkIcon size={17} />
             <span>Preset</span>

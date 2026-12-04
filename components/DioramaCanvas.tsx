@@ -129,6 +129,7 @@ export function DioramaCanvas({ onObjectToggle }: DioramaCanvasProps) {
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
+        alpha: true,
         powerPreference: "high-performance",
       });
     } catch {
@@ -144,6 +145,7 @@ export function DioramaCanvas({ onObjectToggle }: DioramaCanvasProps) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
+    renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = !useSuaraKotaStore.getState().powerSaver;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -160,29 +162,40 @@ export function DioramaCanvas({ onObjectToggle }: DioramaCanvasProps) {
 
     const scene = new THREE.Scene();
     const initialTheme = THEME_LIGHTING[useSuaraKotaStore.getState().resolvedTheme];
-    const currentBg = new THREE.Color(initialTheme.bg);
-    scene.background = currentBg;
-    scene.fog = new THREE.Fog(initialTheme.fog, 22, 46);
 
-    const camera = new THREE.PerspectiveCamera(36, initialW / initialH, 0.1, 100);
-    const defaultCamPos = new THREE.Vector3(10.8, 8.2, 11.4);
-    const defaultTarget = new THREE.Vector3(0, 0.45, 0.25);
-    camera.position.copy(defaultCamPos);
+    const isWideViewport = () =>
+      (container.clientWidth || window.innerWidth) >= 768;
+
+    const camera = new THREE.PerspectiveCamera(35, initialW / initialH, 0.1, 100);
+    const getCameraFraming = () =>
+      isWideViewport()
+        ? {
+            pos: new THREE.Vector3(12.8, 10.1, 13.6),
+            target: new THREE.Vector3(0, -1.15, 0.55),
+          }
+        : {
+            pos: new THREE.Vector3(11.4, 8.8, 12.1),
+            target: new THREE.Vector3(0, 0.15, 0.4),
+          };
+
+    const initialFraming = getCameraFraming();
+    camera.position.copy(initialFraming.pos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.copy(defaultTarget);
+    controls.target.copy(initialFraming.target);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
     controls.minDistance = 8.2;
-    controls.maxDistance = 19.5;
+    controls.maxDistance = 21.5;
     controls.minPolarAngle = Math.PI / 5.5;
     controls.maxPolarAngle = Math.PI / 2.28;
     controls.update();
 
     resetCameraRef.current = () => {
-      camera.position.copy(defaultCamPos);
-      controls.target.copy(defaultTarget);
+      const framing = getCameraFraming();
+      camera.position.copy(framing.pos);
+      controls.target.copy(framing.target);
       controls.update();
     };
 
@@ -831,7 +844,6 @@ export function DioramaCanvas({ onObjectToggle }: DioramaCanvasProps) {
     let elapsed = 0;
     let prevPowerSaver = useSuaraKotaStore.getState().powerSaver;
 
-    const targetBgColor = new THREE.Color();
     const targetSunColor = new THREE.Color();
     const targetHemiSky = new THREE.Color();
     const targetHemiGround = new THREE.Color();
@@ -865,13 +877,7 @@ export function DioramaCanvas({ onObjectToggle }: DioramaCanvasProps) {
 
       // Smooth adaptive theme interpolation
       const cfg = THEME_LIGHTING[state.resolvedTheme];
-      const lerpSpeed = staticMode ? 1 : Math.min(1, dt * 4.5);
-
-      targetBgColor.set(cfg.bg);
-      currentBg.lerp(targetBgColor, lerpSpeed);
-      if (scene.fog instanceof THREE.Fog) {
-        scene.fog.color.copy(currentBg);
-      }
+      const lerpSpeed = staticMode ? 1 : Math.min(1, dt * 6.5);
 
       targetSunColor.set(cfg.sunColor);
       sunLight.color.lerp(targetSunColor, lerpSpeed);
@@ -1143,24 +1149,24 @@ export function DioramaCanvas({ onObjectToggle }: DioramaCanvasProps) {
             </div>
           )}
 
-          {/* Subtle bottom-left camera reset & power status cue on desktop */}
-          <div className="pointer-events-none absolute bottom-4 left-4 z-10 hidden items-center gap-2 lg:flex">
+          {/* Top-left below brand pill: unobtrusive camera reset & status readout on desktop */}
+          <div className="pointer-events-none absolute left-4 top-[92px] z-20 hidden items-center gap-2 lg:left-6 lg:top-[102px] lg:flex">
             <button
               type="button"
               onClick={() => resetCameraRef.current?.()}
-              className="sketch-btn pointer-events-auto inline-flex min-h-[44px] items-center gap-2 bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)]"
+              className="sketch-btn pointer-events-auto inline-flex min-h-[44px] items-center gap-2 bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--ink-primary)]"
               aria-label="Atur ulang sudut kamera diorama 3D"
             >
               <ResetIcon size={16} />
               <span>Reset Kamera</span>
             </button>
-            <span className="sketch-note pointer-events-none px-3 py-1.5 font-mono text-xs text-[var(--ink-secondary)]">
+            <span className="sketch-note pointer-events-none px-2.5 py-1.5 font-mono text-xs text-[var(--ink-secondary)]">
               {resolvedTheme === "day"
                 ? "Pagi"
                 : resolvedTheme === "sunset"
                   ? "Senja"
                   : "Malam"}
-              {powerSaver ? " / Hemat Daya" : " / 3D Aktif"}
+              {powerSaver ? " · Hemat" : " · 3D"}
             </span>
           </div>
         </>

@@ -179,7 +179,7 @@ export function AudioMixer({
       </div>
 
       <div className="sketch-drawer mx-auto w-full max-w-6xl bg-[var(--bg-surface)] md:pointer-events-auto md:bg-transparent">
-        <div className="border-t-0 border-[var(--ink-primary)] bg-[var(--bg-surface)] px-3.5 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] md:sketch-box md:px-4 md:py-3">
+        <div className="sketch-dock px-3.5 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-4 md:py-3">
           {/* Master Control Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -261,8 +261,13 @@ export function AudioMixer({
                   const pct = Math.round(vol * 100);
                   const isActive = vol > 0 && !isMuted;
                   const isHoveredIn3D = hoveredTrack === track.id;
-                  // First 2 flagship spatial tracks span 3 cols each (top row), remaining 3 span 2 cols each (bottom row)
-                  const spanClass = idx < 2 ? "lg:col-span-3" : "lg:col-span-2";
+                  // Balanced Bento cadence: 2+2+full on tablet (sm/md), 2+3 on desktop (lg)
+                  const spanClass =
+                    idx < 2
+                      ? "lg:col-span-3"
+                      : idx === 4
+                        ? "sm:col-span-2 lg:col-span-2"
+                        : "lg:col-span-2";
 
                   return (
                     <div
